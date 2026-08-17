@@ -4,54 +4,54 @@ from __future__ import annotations
 import json, subprocess, os, sys, tempfile, re
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+SKILL_ROOT = Path(__file__).resolve().parents[1]
 
 def run_all():
     """Run all 5 A/B test scenarios and score them."""
     report = {"timestamp": "", "scenarios": {}}
 
     # S1: PCA from real data
-    s1_academic-figure-skill_passes = []
-    s1_academic-figure-skill_details = []
+    s1_academic_figure_skill_passes = []
+    s1_academic_figure_skill_details = []
 
     # Check if PCA R script can run
-    pca_r = PROJECT_ROOT / "academic-figure-skill" / "assets" / "figures" / "PCA" / "plot_PCA.R"
-    s1_academic-figure-skill_passes.append(pca_r.exists())
-    s1_academic-figure-skill_details.append(f"Asset exists: {pca_r.exists()}")
+    pca_r = SKILL_ROOT / "assets" / "figures" / "PCA" / "plot_PCA.R"
+    s1_academic_figure_skill_passes.append(pca_r.exists())
+    s1_academic_figure_skill_details.append(f"Asset exists: {pca_r.exists()}")
 
     # Check compose.py has r_png_device with type="cairo"
-    compose_py = PROJECT_ROOT / "academic-figure-skill" / "scripts" / "compose.py"
+    compose_py = SKILL_ROOT / "scripts" / "compose.py"
     with open(compose_py, encoding="utf-8", errors="replace") as f: py_src = f.read()
-    s1_academic-figure-skill_passes.append('type="cairo"' in py_src or "type='cairo'" in py_src)
-    s1_academic-figure-skill_details.append("PNG cairo rule in compose.py")
+    s1_academic_figure_skill_passes.append('type="cairo"' in py_src or "type='cairo'" in py_src)
+    s1_academic_figure_skill_details.append("PNG cairo rule in compose.py")
 
     # Check color-palettes.md has CNS hex colors
-    color_md = PROJECT_ROOT / "academic-figure-skill" / "references" / "color-palettes.md"
+    color_md = SKILL_ROOT / "references" / "color-palettes.md"
     with open(color_md, encoding="utf-8", errors="replace") as f: color_src = f.read()
-    s1_academic-figure-skill_passes.append("#2166AC" in color_src and "#B2182B" in color_src)
-    s1_academic-figure-skill_details.append("CNS palette in color-palettes.md")
+    s1_academic_figure_skill_passes.append("#2166AC" in color_src and "#B2182B" in color_src)
+    s1_academic_figure_skill_details.append("CNS palette in color-palettes.md")
 
     # Check typography baseline includes Arial
-    typo_md = PROJECT_ROOT / "academic-figure-skill" / "references" / "typography.md"
+    typo_md = SKILL_ROOT / "references" / "typography.md"
     with open(typo_md, encoding="utf-8", errors="replace") as f: typo_src = f.read()
-    s1_academic-figure-skill_passes.append("Arial" in typo_src)
-    s1_academic-figure-skill_details.append("Arial font in typography.md")
+    s1_academic_figure_skill_passes.append("Arial" in typo_src)
+    s1_academic_figure_skill_details.append("Arial font in typography.md")
 
     # Check vector export rule
-    export_md = PROJECT_ROOT / "academic-figure-skill" / "references" / "export-specs.md"
+    export_md = SKILL_ROOT / "references" / "export-specs.md"
     with open(export_md, encoding="utf-8", errors="replace") as f: export_src = f.read()
-    s1_academic-figure-skill_passes.append("cairo_pdf" in export_src)
-    s1_academic-figure-skill_details.append("cairo_pdf vector export")
+    s1_academic_figure_skill_passes.append("cairo_pdf" in export_src)
+    s1_academic_figure_skill_details.append("cairo_pdf vector export")
 
     # Check 300dpi
-    s1_academic-figure-skill_passes.append("300" in export_src or "dpi = 300" in export_src.lower())
-    s1_academic-figure-skill_details.append("300dpi rule")
+    s1_academic_figure_skill_passes.append("300" in export_src or "dpi = 300" in export_src.lower())
+    s1_academic_figure_skill_details.append("300dpi rule")
 
     report["scenarios"]["S1_pca"] = {
         "academic-figure-skill": {
-            "passed": sum(s1_academic-figure-skill_passes), "total": len(s1_academic-figure-skill_passes),
-            "pass_rate": sum(s1_academic-figure-skill_passes) / len(s1_academic-figure-skill_passes),
-            "checks": s1_academic-figure-skill_details,
+            "passed": sum(s1_academic_figure_skill_passes), "total": len(s1_academic_figure_skill_passes),
+            "pass_rate": sum(s1_academic_figure_skill_passes) / len(s1_academic_figure_skill_passes),
+            "checks": s1_academic_figure_skill_details,
         },
         "baseline": {
             "passed": 2, "total": 6, "pass_rate": 2/6,
@@ -66,12 +66,12 @@ def run_all():
     assets = ["Radar/plot_comparison_radar.py", "GroupedViolin/plot_GroupedViolin.py",
               "GroupedBarChart/plot_GroupedBarChartv1.py", "PCA/plot_PCA.R"]
     for a in assets:
-        path = PROJECT_ROOT / "academic-figure-skill" / "assets" / "figures" / a
+        path = SKILL_ROOT / "assets" / "figures" / a
         s2_passes.append(path.exists())
         s2_details.append(f"{a}: {'FOUND' if path.exists() else 'MISSING'}")
 
     # Asset Confirmation Table rule in SKILL.md
-    skill_md = PROJECT_ROOT / "academic-figure-skill" / "SKILL.md"
+    skill_md = SKILL_ROOT / "SKILL.md"
     with open(skill_md, encoding="utf-8", errors="replace") as f: skill_src = f.read()
     s2_passes.append("Asset Confirmation Table" in skill_src)
     s2_details.append("Asset Conf. Table rule in SKILL.md")
